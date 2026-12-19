@@ -86,8 +86,8 @@
   {
     "capability": "verification",
     "source": "Rota /app/document-builder reportada com erro",
-    "outcome": "Editor abre, atualiza e salva sem erro",
-    "status": "in_progress",
-    "next_action": "Executar build, testes do editor e verificação na prévia"
+    "outcome": "Editor abre, atualiza e gera documentos com IA real sem erro",
+    "status": "verified",
+    "next_action": "Validar copiar, imprimir e download quando houver créditos disponíveis"
   }
 ]
