@@ -1,0 +1,93 @@
+[
+  {
+    "capability": "code",
+    "source": "GitHub edhstore159-arch/deusfiel: Vite/React principal, frontend CRA legado, serviços Express e funções Supabase",
+    "outcome": "Importar o código preservando as rotas e corrigir /app/document-builder",
+    "status": "in_progress",
+    "next_action": "Copiar o código sem .git nem arquivos sensíveis e validar a inicialização"
+  },
+  {
+    "capability": "schema",
+    "source": "supabase/migrations: perfis, eventos, WhatsApp, documentos, agentes, financeiro e outras tabelas",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Revisar e aplicar o schema necessário no Lovable Cloud após a prévia visível"
+  },
+  {
+    "capability": "records",
+    "source": "Nenhum export de registros foi anexado",
+    "outcome": "pending",
+    "status": "blocked",
+    "next_action": "Solicitar exports CSV ou JSON das tabelas e usuários do provedor atual"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Autenticação Supabase e telas de login/registro no código",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Migrar identidades com verificação de email e nova senha no primeiro acesso; aguardar export de usuários"
+  },
+  {
+    "capability": "authorization",
+    "source": "Rotas protegidas, AdminGuard, perfis, papéis e políticas nas migrações",
+    "outcome": "Preservar propriedade, papéis e limites de acesso",
+    "status": "pending",
+    "next_action": "Validar políticas e acesso após migração do schema"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Imagens e arquivos públicos no repositório; storage referenciado pelo código",
+    "outcome": "Importar arquivos do repositório e preservar storage compatível",
+    "status": "in_progress",
+    "next_action": "Copiar assets versionados; arquivos enviados pelos usuários dependem de export do provedor"
+  },
+  {
+    "capability": "external providers",
+    "source": "Supabase, provedores de IA, WhatsApp/Baileys, Twilio, Instagram e ElevenLabs",
+    "outcome": "Preservar integrações compatíveis e substituir somente banco e autenticação",
+    "status": "pending",
+    "next_action": "Verificar configuração e credenciais somente após a correção visível do editor"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "APIs Express e funções Supabase, incluindo document-builder e health checks",
+    "outcome": "Preservar endpoints e respostas",
+    "status": "in_progress",
+    "next_action": "Importar funções e serviços; verificar document-builder"
+  },
+  {
+    "capability": "callbacks and webhooks",
+    "source": "WhatsApp, Instagram e AI builder",
+    "outcome": "Preservar chamadas externas e URLs de retorno",
+    "status": "pending",
+    "next_action": "Conferir URLs e credenciais antes da publicação"
+  },
+  {
+    "capability": "schedules",
+    "source": "Sincronização de prazos e tarefas agendadas referenciadas pelo código",
+    "outcome": "Preservar rotinas identificadas",
+    "status": "pending",
+    "next_action": "Inspecionar agendadores e recriar os necessários"
+  },
+  {
+    "capability": "secrets",
+    "source": "Nomes de variáveis detectados; nenhum valor lido ou copiado",
+    "outcome": "Manter valores fora do código e do chat",
+    "status": "pending",
+    "next_action": "Solicitar somente valores necessários pelo formulário seguro de Secrets"
+  },
+  {
+    "capability": "cutover",
+    "source": "Site publicado em deusfiel.onrender.com",
+    "outcome": "Não alterar o site atual durante a importação",
+    "status": "pending",
+    "next_action": "Publicar e direcionar o domínio somente após validação do usuário"
+  },
+  {
+    "capability": "verification",
+    "source": "Rota /app/document-builder reportada com erro",
+    "outcome": "Editor abre, atualiza e salva sem erro",
+    "status": "in_progress",
+    "next_action": "Executar build, testes do editor e verificação na prévia"
+  }
+]

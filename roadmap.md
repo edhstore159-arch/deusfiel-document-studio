@@ -1,0 +1,9 @@
+# Tarefas atuais
+
+- [x] Importar o repositório `edhstore159-arch/deusfiel` e abrir a prévia.
+- [x] Reproduzir e corrigir o erro em `/app/document-builder`.
+- [x] Testar criação e atualização com IA real, edição e visualização com nomes variáveis.
+- [x] Validar o layout em tela de celular de 390 px.
+- [ ] Validar os botões de download e cópia na prévia.
+- [ ] Migrar banco, usuários e dados existentes para o Lovable Cloud (aguarda exports CSV/JSON).
+- [ ] Verificar integrações externas e credenciais antes da publicação.
