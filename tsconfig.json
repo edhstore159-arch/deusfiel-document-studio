@@ -20,5 +20,10 @@
     "allowJs": true,
     "noUnusedLocals": false,
     "strictNullChecks": false
-  }
+  },
+  "exclude": [
+    "src/whatsapp-server.ts",
+    "supabase/functions",
+    "node_modules"
+  ]
 }
