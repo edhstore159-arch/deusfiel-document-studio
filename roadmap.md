@@ -1,5 +1,6 @@
 # Tarefas atuais
 
+- [ ] Diagnose `404 DEPLOYMENT_NOT_FOUND` on the external deployment (awaiting the failing URL).
 - [x] Importar o repositório `edhstore159-arch/deusfiel` e abrir a prévia.
 - [x] Reproduzir e corrigir o erro em `/app/document-builder`.
 - [x] Testar criação e atualização com IA real, edição e visualização com nomes variáveis.
