@@ -1,12 +1,16 @@
-# fly.frontend.toml - Frontend React (Static) para Fly.io
+# fly.frontend.toml - Site Vite/React para Fly.io
 # Deploy: fly deploy --config fly.frontend.toml
 
 app = "fcc-deusfiel-frontend"
 primary_region = "sjc"
 
 [build]
-  # Usa Dockerfile para buildar e servir estático
   dockerfile = "Dockerfile.frontend"
+
+  # Preencha com os dados do seu projeto Supabase (ou use --build-arg no deploy):
+  # [build.args]
+  #   VITE_SUPABASE_URL = "https://SEU-REF.supabase.co"
+  #   VITE_SUPABASE_PUBLISHABLE_KEY = "sua-chave-publicavel"
 
 [env]
   NODE_ENV = "production"
