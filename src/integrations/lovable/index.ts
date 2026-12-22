@@ -12,7 +12,7 @@ export const lovable = {
     signInWithOAuth: async (provider: "google" | "apple" | "microsoft" | "lovable", opts?: SignInOptions) => {
       // On Render deployment, fall back to Supabase OAuth directly
       const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: provider === "lovable" ? "google" : provider,
+        provider: (provider === "lovable" ? "google" : provider) as any,
         options: {
           redirectTo: opts?.redirect_uri || window.location.origin + "/app",
         },
