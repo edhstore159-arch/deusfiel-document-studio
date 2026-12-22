@@ -1,5 +1,7 @@
 # Tarefas atuais
 
+- [ ] Transferir primeiro o banco para Fly.io: aguarda escolha da origem, exportação dos dados e destino criado na conta Fly.io.
+- [ ] Transferir depois toda a estrutura para Fly.io, incluindo acesso, arquivos e funções: depende da etapa do banco e acesso ao destino.
 - [ ] Diagnose `404 DEPLOYMENT_NOT_FOUND` on the external deployment (awaiting the failing URL).
 - [x] Importar o repositório `edhstore159-arch/deusfiel` e abrir a prévia.
 - [x] Reproduzir e corrigir o erro em `/app/document-builder`.
