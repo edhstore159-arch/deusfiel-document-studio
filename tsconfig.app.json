@@ -32,6 +32,7 @@
   ],
   "exclude": [
     "src/whatsapp-server.ts",
+    "src/test",
     "supabase/functions"
   ]
 }
