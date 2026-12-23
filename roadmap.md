@@ -1,5 +1,7 @@
 # Tarefas atuais
 
+- [x] Corrigir a conexão e exibição do QR WhatsApp; domínio público da Railway validado com serviço real, links administrativos rejeitados.
+
 - [x] Preparar inventário dos arquivos existentes para migração com `scripts/check-fly-migration.py`.
 - [ ] Transferir primeiro o banco para Fly.io: usar o original para preservar dados; aguarda exportação dos dados e acesso autorizado ao destino criado na conta Fly.io.
 - [ ] Transferir depois toda a estrutura para Fly.io, incluindo acesso, arquivos e funções: depende da etapa do banco e acesso ao destino.

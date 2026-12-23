@@ -1,6 +1,7 @@
 import axios from "axios";
 import { supabase } from "@/integrations/supabase/client";
 import { loadChatConfig } from "@/kenia/storage/chatSecretary";
+import { normalizeBaileysUrl, isBaileysRequest } from "./baileys-connection";
 
 const readBackendOverride = () => {
   try {
@@ -10,13 +11,17 @@ const readBackendOverride = () => {
       localStorage.removeItem("kenia:baileys-backend-url");
       return "";
     }
-    return stored;
-  } catch { return ""; }
+    return normalizeBaileysUrl(stored);
+  } catch {
+    try { localStorage.removeItem("kenia:baileys-backend-url"); } catch {}
+    return "";
+  }
 };
 const readBaileysInstance = () => {
   try { return (localStorage.getItem("kenia:baileys-instance") || "").trim(); } catch { return ""; }
 };
 const DEFAULT_BACKEND = "https://backend-gygy.onrender.com";
+const DEFAULT_BAILEYS_URL = "https://baileys-whatsapp-production-a91ccddd.up.railway.app";
 // Serviços antigos que foram removidos do Render. Se a URL salva no navegador
 // ou a env de build apontar para eles, caímos no backend atual (evita o 404).
 const DEAD_BACKENDS = new Set([
@@ -29,8 +34,11 @@ const DEAD_BACKENDS = new Set([
 const configuredBackend = (import.meta.env.VITE_BACKEND_URL || "").trim().replace(/\/$/, "");
 const BACKEND_URL = (DEAD_BACKENDS.has(configuredBackend) ? DEFAULT_BACKEND : configuredBackend || DEFAULT_BACKEND).replace(/\/$/, "");
 // Baileys pode rodar em um serviço separado do backend principal.
-const rawBaileysUrl = (readBackendOverride() || import.meta.env.VITE_BAILEYS_URL || configuredBackend || DEFAULT_BACKEND).trim().replace(/\/$/, "");
-const BAILEYS_URL = DEAD_BACKENDS.has(rawBaileysUrl) ? BACKEND_URL : rawBaileysUrl;
+const rawBaileysUrl = (readBackendOverride() || import.meta.env.VITE_BAILEYS_URL || DEFAULT_BAILEYS_URL).trim().replace(/\/$/, "");
+export const BAILEYS_URL = (() => {
+  try { return DEAD_BACKENDS.has(rawBaileysUrl) ? DEFAULT_BAILEYS_URL : normalizeBaileysUrl(rawBaileysUrl); }
+  catch { return DEFAULT_BAILEYS_URL; }
+})();
 const BAILEYS_TOKEN = (import.meta.env.VITE_BAILEYS_INTERNAL_TOKEN || "legalflow-baileys-2026").trim();
 export { BACKEND_URL };
 export const HAS_BACKEND = Boolean(BACKEND_URL);
@@ -1487,7 +1495,7 @@ liveApi.interceptors.request.use((cfg) => {
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
   // Injeta ?instance=<nome> nas rotas Baileys para suportar múltiplos números.
   const url = String(cfg.url || "");
-  if (url.startsWith("/whatsapp/baileys")) {
+  if (isBaileysRequest(url)) {
     cfg.baseURL = `${BAILEYS_URL}/api`;
     cfg.headers["x-internal-token"] = BAILEYS_TOKEN;
     const inst = readBaileysInstance();
@@ -1502,7 +1510,7 @@ liveApi.interceptors.request.use((cfg) => {
 liveApi.interceptors.response.use(
   (r) => r,
   (err) => {
-    if (err.response?.status === 401) {
+    if (err.response?.status === 401 && !isBaileysRequest(err.config?.url)) {
       localStorage.removeItem("lf_token");
       localStorage.removeItem("lf_user");
       if (!window.location.pathname.startsWith("/login") && window.location.pathname !== "/") {

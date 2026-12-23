@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { api, BACKEND_URL, HAS_BACKEND } from "@/kenia/lib/api";
+import { api, BACKEND_URL, BAILEYS_URL, HAS_BACKEND } from "@/kenia/lib/api";
+import { normalizeBaileysUrl } from "@/kenia/lib/baileys-connection";
 import { Card } from "@/kenia/components/ui/card";
 import { Button } from "@/kenia/components/ui/button";
 import { Input } from "@/kenia/components/ui/input";
@@ -41,8 +42,9 @@ export default function WhatsAppSettings() {
   const [baileysLoggingOut, setBaileysLoggingOut] = useState(false);
   // Self-hosted Baileys server config + multi-instance ("números virtuais")
   const [baileysBackend, setBaileysBackend] = useState(() => {
-    try { return localStorage.getItem("kenia:baileys-backend-url") || ""; } catch { return ""; }
+    return BAILEYS_URL;
   });
+  const [backendUrlError, setBackendUrlError] = useState("");
   const [baileysInstances, setBaileysInstances] = useState(() => {
     try { return JSON.parse(localStorage.getItem("kenia:baileys-instances") || "[]"); } catch { return []; }
   });
@@ -79,8 +81,15 @@ export default function WhatsAppSettings() {
     if (baileysInstance === name) selectInstance(next[0] || "");
   };
   const saveBackendUrl = () => {
-    const url = (baileysBackend || "").trim().replace(/\/$/, "");
-    try { localStorage.setItem("kenia:baileys-backend-url", url); } catch {}
+    let url;
+    try {
+      url = normalizeBaileysUrl(baileysBackend);
+      localStorage.setItem("kenia:baileys-backend-url", url);
+      setBackendUrlError("");
+    } catch (error) {
+      setBackendUrlError(error instanceof TypeError ? "Informe uma URL pública válida, começando com https://." : error.message);
+      return;
+    }
     toast.success("URL do servidor Baileys salva — recarregando...");
     setTimeout(() => window.location.reload(), 600);
   };
@@ -154,11 +163,7 @@ export default function WhatsAppSettings() {
         });
         // Busca QR imediatamente se o backend indica que está gerando ou tem QR disponível
         // Não espera 5 falhas - isso travava a UI quando o backend demora pra gerar QR
-        const shouldFetchQr =
-          normalized.state === 'connecting' ||
-          normalized.qr_available === true ||
-          normalized.has_qr === true ||
-          disconnectCountRef.current >= MAX_DISCONNECTS_BEFORE_OFFLINE;
+        const shouldFetchQr = !normalized.connected;
 
         if (shouldFetchQr) {
           try {
@@ -178,10 +183,10 @@ export default function WhatsAppSettings() {
       }
       const msg =
         e?.response?.status === 401
-          ? "Token do WhatsApp inválido: VITE_BAILEYS_INTERNAL_TOKEN (Render) deve ser igual a BAILEYS_INTERNAL_TOKEN (Railway)."
+          ? "O serviço recusou a autorização do WhatsApp. Confira a configuração de acesso do serviço; seu login no app foi preservado."
           : e?.response?.status
             ? `O serviço do WhatsApp respondeu com erro ${e.response.status}. Tente Reconectar em instantes.`
-            : "Não foi possível falar com o serviço do WhatsApp na Railway. Verifique se ele está online e se VITE_BAILEYS_URL está correto.";
+            : `Não foi possível acessar ${BAILEYS_URL}. Confira o endereço público e se o serviço está ativo. Se você salvou outro endereço, clique em Restaurar conexão padrão.`;
       setBaileysStatus((prev) => prev?.connected ? prev : { ok: false, connected: false, state: "offline", last_error: msg });
     }
   };
@@ -721,13 +726,22 @@ export default function WhatsAppSettings() {
                     </p>
                     <div className="flex flex-col sm:flex-row gap-2">
                       <Input
+                        aria-label="Endereço público do serviço WhatsApp"
+                        aria-invalid={Boolean(backendUrlError)}
                         placeholder="https://meu-baileys.exemplo.com"
                         value={baileysBackend}
                         onChange={(e) => setBaileysBackend(e.target.value)}
                         className="flex-1"
                       />
                       <Button onClick={saveBackendUrl} variant="outline" size="sm" className="w-full sm:w-auto">Salvar</Button>
+                      <Button onClick={() => {
+                        try { localStorage.removeItem("kenia:baileys-backend-url"); }
+                        catch { setBackendUrlError("Não foi possível restaurar a configuração neste navegador."); return; }
+                        window.location.reload();
+                      }} variant="outline" size="sm">Restaurar conexão padrão</Button>
                     </div>
+                    {backendUrlError && <p role="alert" className="text-xs text-rose-700 mt-2">{backendUrlError}</p>}
+                    <p className="text-xs text-nude-500 mt-2">Conexão atual: {BAILEYS_URL}. Não cole o link do painel railway.com/project.</p>
                   </div>
 
                   <Separator />
