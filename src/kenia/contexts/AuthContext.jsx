@@ -63,6 +63,18 @@ function isAuthError(err) {
 
 const SUPABASE_TIMEOUT_MS = 6000;
 
+const SUPABASE_CONFIGURED = Boolean(
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+);
+
+function friendlyNetworkError(err) {
+  const msg = String(err?.message || err || "").toLowerCase();
+  if (msg.includes("failed to fetch") || msg.includes("network") || msg.includes("supabase_timeout")) {
+    return new Error("Não foi possível conectar ao servidor de login. Verifique a conexão ou a configuração do Supabase (VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY).");
+  }
+  return err;
+}
+
 function withTimeout(promise, ms) {
   let timer;
   const timeout = new Promise((_, reject) => {
@@ -119,6 +131,7 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     // 1) Tentar Supabase com timeout curto
     try {
+      if (!SUPABASE_CONFIGURED) throw new Error("supabase_not_configured");
       let { data, error } = await withTimeout(
         supabase.auth.signInWithPassword({ email, password }),
         SUPABASE_TIMEOUT_MS
@@ -160,7 +173,7 @@ export function AuthProvider({ children }) {
           setLoading(false);
           return built;
         }
-        throw supabaseErr;
+        throw friendlyNetworkError(supabaseErr);
       }
     }
   };
