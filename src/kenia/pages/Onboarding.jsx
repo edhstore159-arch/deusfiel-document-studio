@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/kenia/components/ui/progress";
 import { Badge } from "@/kenia/components/ui/badge";
 import { toast } from "sonner";
-import { useAuth } from "@/kenia/contexts/AuthContext";
+import { useAuth } from "@/kenia/contexts/auth-context-state";
 import {
   Scale, ArrowRight, ArrowLeft, CheckCircle2, Zap,
   Building2, MessageSquare, Sparkles, Loader2, QrCode,

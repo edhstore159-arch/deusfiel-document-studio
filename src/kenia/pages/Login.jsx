@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "@/kenia/contexts/AuthContext";
+import { useAuth } from "@/kenia/contexts/auth-context-state";
 import { api } from "@/kenia/lib/api";
 import { lovable } from "@/integrations/lovable";
 import { shouldUseExternalGoogleOAuth, signInWithExternalGoogleOAuth } from "@/kenia/lib/externalGoogleOAuth";

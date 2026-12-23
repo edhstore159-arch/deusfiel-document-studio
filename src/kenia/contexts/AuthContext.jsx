@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { AuthContext } from "./auth-context-state";
 import { supabase } from "@/integrations/supabase/client";
 import { api } from "@/kenia/lib/api";
 
-const AuthContext = createContext(null);
 
 function buildUser(authUser) {
   if (!authUser) return null;
@@ -242,4 +242,3 @@ export function AuthProvider({ children }) {
   );
 }
 
-export const useAuth = () => useContext(AuthContext);

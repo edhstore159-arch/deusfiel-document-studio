@@ -1,5 +1,7 @@
 # Tarefas atuais
 
+- [x] Corrigir tela em branco por contexto de login nulo em todas as telas consumidoras; teste automatizado e WhatsApp com conta temporária, recarregamento e redirecionamento sem sessão validados.
+
 - [x] Corrigir a conexão e exibição do QR WhatsApp; domínio público da Railway validado com serviço real, links administrativos rejeitados.
 
 - [x] Preparar inventário dos arquivos existentes para migração com `scripts/check-fly-migration.py`.

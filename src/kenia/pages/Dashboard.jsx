@@ -11,7 +11,7 @@ import { Separator } from "@/kenia/components/ui/separator";
 
 import { Search, Send, Phone, MoreVertical, Bot, Sparkles, Paperclip, Mail, MessageSquare, FileText, Calendar, AlertTriangle, ArrowLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@/kenia/contexts/AuthContext";
+import { useAuth } from "@/kenia/contexts/auth-context-state";
 import { supabase } from "@/integrations/supabase/client";
 
 

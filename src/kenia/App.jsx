@@ -3,7 +3,8 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { DebugErrorThrower } from "@/components/DebugErrorThrower";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "@/kenia/components/ui/sonner";
-import { AuthProvider, useAuth } from "@/kenia/contexts/AuthContext";
+import { AuthProvider } from "@/kenia/contexts/AuthContext";
+import { useAuth } from "@/kenia/contexts/auth-context-state";
 import { supabase } from "@/integrations/supabase/client";
 import "@/kenia/storage"; // registra window.__keniaStorage e mantém persistência das secretárias
 

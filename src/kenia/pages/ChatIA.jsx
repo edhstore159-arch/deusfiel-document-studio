@@ -16,7 +16,7 @@ import {
   Trash2, Video,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/kenia/contexts/AuthContext";
+import { useAuth } from "@/kenia/contexts/auth-context-state";
 
 const SCHEDULE_REGEX = /\b(agendar|agendamento|marcar|marca[cç][aã]o|hor[aá]rio|consulta|reuni[aã]o|atendimento|appointment|schedule)\b/i;
 const WAIT_FOLLOW_UP_MS = 65000;
