@@ -73,6 +73,9 @@ export default function Login() {
   });
 
   const [regData, setRegData] = useState({ name: "", email: "", password: "", oab: "" });
+  const [registrationNotice, setRegistrationNotice] = useState("");
+  const [registrationError, setRegistrationError] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleForgotPassword = async () => {
     const email = (loginData.email || "").trim();
@@ -150,20 +153,32 @@ export default function Login() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (!regData.name || !regData.email || regData.password.length < 6) {
-      toast.error("Preencha nome, e-mail e senha (mín. 6 caracteres)"); return;
+    setRegistrationNotice("");
+    setRegistrationError("");
+    if (!regData.name.trim() || !regData.email || regData.password.length < 8) {
+      setRegistrationError("Preencha nome, e-mail e senha (mín. 8 caracteres)."); return;
+    }
+    if (regData.password !== confirmPassword) {
+      setRegistrationError("As senhas não são iguais."); return;
     }
     setLoading(true);
     try {
-      await register(regData);
-      toast.success("Conta criada. Vamos configurar seu escritório.");
-      navigate("/app/onboarding");
+      const result = await register(regData);
+      if (result.confirmationRequired) {
+        setRegistrationNotice(`Verifique seu e-mail (${result.email}) para confirmar o cadastro. Se já tiver uma conta, entre ou recupere sua senha. Confira também a pasta de spam.`);
+        setLoginData({ email: result.email, password: "" });
+        setRegData({ ...regData, password: "" });
+        setConfirmPassword("");
+      } else {
+        toast.success("Conta criada. Vamos configurar seu escritório.");
+        navigate("/app/onboarding");
+      }
     } catch (err) {
       const msg = String(err?.message || "").toLowerCase();
       if (msg.includes("rate") || msg.includes("limit")) {
-        toast.error("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
+        setRegistrationError("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
       } else {
-        toast.error(err?.message || "Erro no cadastro");
+        setRegistrationError(err?.message || "Não foi possível criar a conta. Tente novamente.");
       }
     } finally { setLoading(false); }
   };
@@ -367,6 +382,9 @@ export default function Login() {
               </TabsContent>
 
               <TabsContent value="register" className="mt-6">
+                <p className="mb-4 text-sm text-muted-foreground">Crie uma conta com seu e-mail real. Confirme o e-mail recebido antes de entrar.</p>
+                {registrationNotice && <p role="status" className="mb-4 text-sm" data-testid="registration-notice">{registrationNotice}</p>}
+                {registrationError && <p role="alert" className="mb-4 text-sm text-destructive">{registrationError}</p>}
                 <form onSubmit={handleRegister} className="space-y-5" data-testid="register-form">
                   <div>
                     <Label className="text-nude-700 font-medium text-xs tracking-wider uppercase">
@@ -412,8 +430,17 @@ export default function Login() {
                       value={regData.password}
                       onChange={(e) => setRegData({ ...regData, password: e.target.value })}
                       data-testid="register-password"
+                      minLength={8}
+                      required
+                      autoComplete="new-password"
                       className="mt-1.5 h-11 bg-card border-nude-200 focus-visible:ring-gold-400"
                     />
+                  </div>
+                  <div>
+                    <Label htmlFor="register-confirm-password">Confirmar senha</Label>
+                    <Input id="register-confirm-password" type="password" value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} required
+                      autoComplete="new-password" data-testid="register-confirm-password" className="mt-1.5 h-11" />
                   </div>
                   <Button
                     type="submit"
