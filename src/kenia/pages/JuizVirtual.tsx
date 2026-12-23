@@ -43,7 +43,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { requestJudgeReply } from "../lib/judge-response";
 import { requestJudgeAction, type JudgeAction } from "../lib/judge-actions";
 
-const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/judge-ai`;
+const SUPABASE_URL: string = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || "";
 const ANON = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 type Attachment = { name: string; mime: string; dataUrl: string; kind: "image" | "pdf" };
@@ -227,6 +227,10 @@ export default function JuizVirtual() {
   const send = async () => {
     const text = input.trim();
     if ((!text && attachments.length === 0) || loading || actionInFlight.current) return;
+    if (!SUPABASE_URL || !ANON) {
+      toast.error("Supabase não configurado: defina VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY.");
+      return;
+    }
     const userMsg: Msg = { role: "user", content: text, attachments: attachments.length ? attachments : undefined };
     const next: Msg[] = [...messages, userMsg, { role: "assistant", content: "" }];
     setMessages(next);
@@ -256,7 +260,7 @@ export default function JuizVirtual() {
         }
       };
       await requestJudgeReply({
-        baseUrl: import.meta.env.VITE_SUPABASE_URL,
+        baseUrl: SUPABASE_URL,
         authorization: `Bearer ${data.session?.access_token || ANON}`,
         apiKey: ANON, messages: outgoing, model, area, onDelta: appendDelta,
         onReset: () => {
@@ -302,7 +306,7 @@ export default function JuizVirtual() {
     try {
       const { data } = await supabase.auth.getSession();
       const result = await requestJudgeAction({
-        baseUrl: import.meta.env.VITE_SUPABASE_URL, apiKey: ANON,
+        baseUrl: SUPABASE_URL, apiKey: ANON,
         authorization: `Bearer ${data.session?.access_token || ANON}`,
         model, area, action, messages, index,
       });
