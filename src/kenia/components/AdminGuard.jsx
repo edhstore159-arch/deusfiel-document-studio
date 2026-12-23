@@ -37,6 +37,7 @@ export default function AdminGuard({ children }) {
       if (error) throw new Error(error.message);
       if (data?.ok) {
         sessionStorage.setItem(STORAGE_KEY, "1");
+        try { window.dispatchEvent(new Event("kenia-admin-unlocked")); } catch {}
         setUnlocked(true);
         setPwd("");
       } else {

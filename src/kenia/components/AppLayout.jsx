@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/kenia/contexts/auth-context-state";
 import {
@@ -107,11 +107,17 @@ export default function AppLayout() {
       try { setAdminUnlocked(sessionStorage.getItem("kenia_admin_unlocked") === "1"); } catch {}
     };
     window.addEventListener("storage", check);
-    const t = setInterval(check, 2000);
-    return () => { window.removeEventListener("storage", check); clearInterval(t); };
+    window.addEventListener("kenia-admin-unlocked", check);
+    return () => {
+      window.removeEventListener("storage", check);
+      window.removeEventListener("kenia-admin-unlocked", check);
+    };
   }, []);
 
-  const visibleNav = adminUnlocked ? NAV : NAV.filter((item) => !ADMIN_ROUTES.includes(item.to));
+  const visibleNav = useMemo(
+    () => (adminUnlocked ? NAV : NAV.filter((item) => !ADMIN_ROUTES.includes(item.to))),
+    [adminUnlocked]
+  );
 
   // Fecha o menu ao trocar de rota (mobile)
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
