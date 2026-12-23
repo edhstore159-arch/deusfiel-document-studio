@@ -1,6 +1,5 @@
 import axios from "axios";
 import { supabase } from "@/integrations/supabase/client";
-import { loadChatConfig } from "@/kenia/storage/chatSecretary";
 import { normalizeBaileysUrl, isBaileysRequest } from "./baileys-connection";
 
 const readBackendOverride = () => {
@@ -45,6 +44,17 @@ export const HAS_BACKEND = Boolean(BACKEND_URL);
 export const API = HAS_BACKEND ? `${BACKEND_URL}/api` : "";
 
 
+
+const readLocalChatPrompt = () => {
+  try {
+    const raw = localStorage.getItem("kenia:chat-config");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return typeof parsed === "string" ? parsed : String(parsed?.prompt || "");
+  } catch {
+    return "";
+  }
+};
 
 const nowIso = () => new Date().toISOString();
 const inDays = (days) => {
@@ -1111,7 +1121,7 @@ const staticPost = (url, body = {}) => {
       };
 
       try {
-        const currentPrompt = loadChatConfig().prompt || "";
+        const currentPrompt = readLocalChatPrompt();
         const { data, error } = await supabase.functions.invoke("chat-ai", {
           body: {
             ...body,
@@ -1488,7 +1498,7 @@ const staticDelete = (url) => {
   return response({ ok: true, fallback: true });
 };
 
-const liveApi = axios.create({ baseURL: API });
+const liveApi = axios.create({ baseURL: API, timeout: 15000 });
 
 liveApi.interceptors.request.use((cfg) => {
   const token = localStorage.getItem("lf_token");
