@@ -13,7 +13,23 @@ import {
   CalendarDays, Plus, Clock, User, Phone, Mail
 } from "lucide-react";
 import { toast } from "sonner";
-import { loadChatConfig } from "@/kenia/storage/chatSecretary";
+import * as keniaStorage from "@/kenia/storage";
+
+// Le a configuracao do chat da secretary a partir do armazenamento do painel.
+// Se o modulo nao estiver disponivel, usa um padrao vazio em vez de quebrar a pagina.
+const loadChatConfig = () => {
+  try {
+    const fn = keniaStorage?.loadChatConfig || keniaStorage?.default?.loadChatConfig;
+    if (typeof fn === "function") {
+      const cfg = fn();
+      if (cfg) return cfg;
+    }
+  } catch { /* segue para o fallback */ }
+  try {
+    const raw = localStorage.getItem("kenia:chat-config");
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+};
 import { api } from "@/kenia/lib/api";
 
 const STORAGE_KEY = "secretary-tasks:cfg";
